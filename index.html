@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مغامرة مملكة الفطريات | أحياء 1</title>
+    <!-- تحميل خط Tajawal من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 3s infinite',
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+                        'pop': 'pop 0.3s ease-out forwards',
+                    },
+                    keyframes: {
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(6px, 0, 0)' }
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #090d16;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(139, 92, 246, 0.12) 0%, transparent 40%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 9999px;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+        }
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- الشريط العلوي (Header) -->
+    <header class="sticky top-0 z-40 glass-card border-b border-emerald-500/20 px-4 py-3">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+            <!-- الشعار والعنوان -->
+            <button onclick="goHome()" class="flex items-center gap-2.5 text-right group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-2xl shadow-lg shadow-emerald-500/30 group-hover:scale-105 transition">
+                    🍄
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg text-white leading-tight">مملكة الفطريات</h1>
+                    <p class="text-xs text-emerald-400 font-medium">أحياء 1 • الفصل الخامس الشامل</p>
+                </div>
+            </button>
+
+            <!-- أدوات التحكم والنقاط -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- زر الملخص السريع -->
+                <button onclick="openSummaryModal()" class="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+                    <span>📖</span>
+                    <span class="hidden sm:inline">ملخص المراجعة</span>
+                    <span class="sm:hidden">ملخص</span>
+                </button>
+
+                <!-- إجمالي النقاط -->
+                <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-400" title="أعلى مجموع نقاط">
+                    <span>🏆</span>
+                    <span id="global-score">0</span>
+                </div>
+
+                <!-- زر كتم/تشغيل الصوت -->
+                <button id="sound-btn" onclick="toggleSound()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base sm:text-lg transition" title="الصوت">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
+
+        <!-- ==================== 1. الشاشة الرئيسية (اختيار المراحل) ==================== -->
+        <section id="home-screen" class="animate-pop space-y-6">
+            <!-- بطاقة الترحيب -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+                <div class="absolute -top-10 -left-10 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-10 -right-10 w-36 h-36 bg-purple-500/10 rounded-full blur-2xl"></div>
+                
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-3">
+                    <span>✨ مراجعة تفاعلية شاملة لجميع أوراق العمل (1 - 4)</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">اختبر إتقانك للفصل الخامس: الفطريات</h2>
+                <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+                    تدرّب على خصائص الفطريات، تركيبها، أقسامها الأربعة، الأشنات، وحل جميع أسئلة الاختيار من متعدد الـ 19 بأسلوب ممتع وتفاعلي!
+                </p>
+
+                <!-- شريط التقدم العام -->
+                <div class="mt-5 max-w-md mx-auto">
+                    <div class="flex justify-between text-xs font-bold text-slate-400 mb-1.5">
+                        <span>نسبة إنجاز المراحل</span>
+                        <span id="completion-text" class="text-emerald-400">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
+                        <div id="completion-bar" class="h-full bg-gradient-to-l from-emerald-400 to-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شبكة المراحل الأربعة -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- المرحلة 1 -->
+                <div onclick="startStage(1)" class="glass-card rounded-2xl p-5 cursor-pointer hover:border-emerald-400/60 hover:-translate-y-1 transition-all group relative">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                            🧬
+                        </div>
+                        <span id="badge-stage-1" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700">
+                            ورقة 11
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-white mb-1 group-hover:text-emerald-300 transition">المرحلة 1: مدخل إلى الفطريات</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 mb-4 leading-relaxed">
+                        الخصائص العامة، الكايتين، الخيوط الفطرية والحواجز، طرق التغذية والتكاثر.
+                    </p>
+                    <div class="flex items-center justify-between text-xs font-bold pt-3 border-t border-slate-800">
+                        <span class="text-emerald-400">17 سؤالاً تدريبياً</span>
+                        <span id="best-stage-1" class="text-slate-400">أفضل نتيجة: -</span>
+                    </div>
+                </div>
+
+                <!-- المرحلة 2 -->
+                <div onclick="startStage(2)" class="glass-card rounded-2xl p-5 cursor-pointer hover:border-teal-400/60 hover:-translate-y-1 transition-all group relative">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-12 h-12 rounded-2xl bg-teal-500/20 border border-teal-500/30 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                            🔬
+                        </div>
+                        <span id="badge-stage-2" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700">
+                            ورقة 12
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-white mb-1 group-hover:text-teal-300 transition">المرحلة 2: تنوع الفطريات والأشنات</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 mb-4 leading-relaxed">
+                        الأقسام الأربعة، دورة حياة عفن الخبز، الفطريات الناقصة، والأشنات كمؤشر حيوي.
+                    </p>
+                    <div class="flex items-center justify-between text-xs font-bold pt-3 border-t border-slate-800">
+                        <span class="text-teal-400">15 سؤالاً تدريبياً</span>
+                        <span id="best-stage-2" class="text-slate-400">أفضل نتيجة: -</span>
+                    </div>
+                </div>
+
+                <!-- المرحلة 3 -->
+                <div onclick="startStage(3)" class="glass-card rounded-2xl p-5 cursor-pointer hover:border-indigo-400/60 hover:-translate-y-1 transition-all group relative">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                            📝
+                        </div>
+                        <span id="badge-stage-3" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700">
+                            أوراق 3 و 4
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-white mb-1 group-hover:text-indigo-300 transition">المرحلة 3: بنك الأسئلة الشامل</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 mb-4 leading-relaxed">
+                        جميع أسئلة الاختيار من متعدد الـ 19 الواردة في أوراق أسئلة مدارس قرطبة.
+                    </p>
+                    <div class="flex items-center justify-between text-xs font-bold pt-3 border-t border-slate-800">
+                        <span class="text-indigo-400">19 سؤالاً رسمياً</span>
+                        <span id="best-stage-3" class="text-slate-400">أفضل نتيجة: -</span>
+                    </div>
+                </div>
+
+                <!-- المرحلة 4: تحدي السرعة -->
+                <div onclick="startStage(4)" class="glass-card rounded-2xl p-5 cursor-pointer border-amber-500/30 hover:border-amber-400 hover:-translate-y-1 transition-all group relative bg-gradient-to-br from-slate-900/90 to-amber-950/20">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                            ⚡
+                        </div>
+                        <span id="badge-stage-4" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            ❤️ 3 أرواح + مؤقت
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-white mb-1 group-hover:text-amber-300 transition">المرحلة 4: تحدي السرعة الشامل</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 mb-4 leading-relaxed">
+                        20 سؤالاً عشوائياً من كل الأوراق! أجب بسرعة لمضاعفة النقاط وحافظ على أرواحك الثلاث.
+                    </p>
+                    <div class="flex items-center justify-between text-xs font-bold pt-3 border-t border-slate-800">
+                        <span class="text-amber-400">20 سؤالاً عشوائياً</span>
+                        <span id="best-stage-4" class="text-slate-400">أفضل نتيجة: -</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- زر إعادة ضبط التقدم -->
+            <div class="text-center pt-2">
+                <button onclick="confirmResetProgress()" class="text-xs text-slate-500 hover:text-rose-400 transition underline">
+                    إعادة تعيين التقدم والنقاط المحفوظة
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 2. شاشة اللعب (Quiz Screen) ==================== -->
+        <section id="quiz-screen" class="hidden animate-pop space-y-4">
+            <!-- شريط معلومات الجولة -->
+            <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <button onclick="quitQuiz()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">
+                        ✕ خروج
+                    </button>
+                    <div>
+                        <span id="stage-title-display" class="text-xs font-bold text-emerald-400 block">المرحلة 1</span>
+                        <span id="question-counter" class="text-sm font-extrabold text-white">سؤال 1 من 17</span>
+                    </div>
+                </div>
+
+                <!-- النقاط، السلسلة، والأرواح -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- السلسلة (Combo) -->
+                    <div id="streak-badge" class="hidden items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-extrabold animate-bounce">
+                        <span>🔥</span>
+                        <span id="streak-count">x2</span>
+                    </div>
+
+                    <!-- الأرواح (تظهر في وضع التحدي) -->
+                    <div id="hearts-container" class="hidden items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-500/15 border border-rose-500/30 text-sm">
+                        <span id="hearts-display">❤️❤️❤️</span>
+                    </div>
+
+                    <!-- نقاط الجولة -->
+                    <div class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-extrabold">
+                        النقاط: <span id="current-score">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شريط التقدم والمؤقت -->
+            <div class="space-y-1.5">
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full bg-gradient-to-l from-emerald-400 to-teal-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <!-- شريط المؤقت لتحدي السرعة -->
+                <div id="timer-wrapper" class="hidden items-center gap-2">
+                    <span class="text-xs font-bold text-amber-400 w-10 text-center" id="timer-text">15ث</span>
+                    <div class="flex-grow h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="timer-bar" class="h-full bg-amber-400 transition-all duration-100" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بطاقة السؤال والخيارات -->
+            <div id="question-card" class="glass-card rounded-3xl p-5 sm:p-8 space-y-6">
+                <!-- نص السؤال -->
+                <div class="space-y-2">
+                    <span id="question-tag" class="inline-block px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-400 text-xs font-bold">
+                        ورقة عمل 11
+                    </span>
+                    <h3 id="question-text" class="text-lg sm:text-2xl font-extrabold text-white leading-snug">
+                        نص السؤال يظهر هنا...
+                    </h3>
+                </div>
+
+                <!-- الخيارات -->
+                <div id="options-container" class="grid grid-cols-1 gap-3">
+                    <!-- يتم توليد الأزرار عبر JS -->
+                </div>
+
+                <!-- صندوق التغذية الراجعة والشرح الفوري -->
+                <div id="feedback-box" class="hidden rounded-2xl p-4 border transition-all">
+                    <div class="flex items-start gap-3">
+                        <span id="feedback-icon" class="text-2xl mt-0.5">💡</span>
+                        <div class="flex-grow space-y-1">
+                            <h4 id="feedback-title" class="font-extrabold text-base">إجابة صحيحة!</h4>
+                            <p id="feedback-explanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                                الشرح العلمي هنا...
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button id="next-btn" onclick="nextQuestion()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2">
+                            <span>السؤال التالي</span>
+                            <span>←</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. شاشة النتائج ومراجعة الأخطاء ==================== -->
+        <section id="result-screen" class="hidden animate-pop space-y-5">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-4">
+                <div id="result-emoji" class="text-6xl animate-bounce-slow">🎉</div>
+                <h2 id="result-heading" class="text-2xl sm:text-3xl font-black text-white">أحسنت! أتممت المرحلة بنجاح</h2>
+                <p id="result-subheading" class="text-sm text-slate-300">أداء رائع في دراسة مملكة الفطريات</p>
+
+                <!-- بطاقات الإحصائيات -->
+                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-2">
+                    <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3">
+                        <span class="text-xs text-slate-400 block">النقاط</span>
+                        <span id="final-score" class="text-xl sm:text-2xl font-black text-emerald-400">0</span>
+                    </div>
+                    <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3">
+                        <span class="text-xs text-slate-400 block">الإجابات الصحيحة</span>
+                        <span id="final-correct" class="text-xl sm:text-2xl font-black text-teal-400">0/0</span>
+                    </div>
+                    <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3">
+                        <span class="text-xs text-slate-400 block">الدقة</span>
+                        <span id="final-accuracy" class="text-xl sm:text-2xl font-black text-amber-400">0%</span>
+                    </div>
+                </div>
+
+                <!-- أزرار التحكم بعد النهاية -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
+                    <button onclick="restartCurrentStage()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/20 transition">
+                        🔄 إعادة المرحلة
+                    </button>
+                    <button onclick="goHome()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition">
+                        🏠 العودة للقائمة الرئيسية
+                    </button>
+                </div>
+            </div>
+
+            <!-- قسم مراجعة الأخطاء -->
+            <div id="mistakes-section" class="hidden glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h3 class="text-lg font-extrabold text-rose-400 flex items-center gap-2">
+                        <span>📌</span>
+                        <span>مراجعة الأخطاء لتثبيت المعلومة (<span id="mistakes-count">0</span>)</span>
+                    </h3>
+                </div>
+                <div id="mistakes-list" class="space-y-3 max-h-96 overflow-y-auto pl-1">
+                    <!-- قائمة الأخطاء تضاف هنا -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== نافذة ملخص المراجعة السريعة (Modal) ==================== -->
+    <div id="summary-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden border border-emerald-500/30 animate-pop">
+            <!-- رأس النافذة -->
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📖</span>
+                    <h3 class="text-lg sm:text-xl font-black text-white">ملخص المراجعة السريعة</h3>
+                </div>
+                <button onclick="closeSummaryModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 text-slate-300 font-bold transition">
+                    ✕
+                </button>
+            </div>
+
+            <!-- تبويبات الملخص -->
+            <div class="flex border-b border-slate-800 bg-slate-900/60 px-4 pt-2 gap-2 overflow-x-auto">
+                <button onclick="switchSummaryTab(1)" id="tab-btn-1" class="px-4 py-2.5 text-xs sm:text-sm font-extrabold border-b-2 border-emerald-400 text-emerald-400 whitespace-nowrap">
+                    1. مدخل الفطريات (ورقة 11)
+                </button>
+                <button onclick="switchSummaryTab(2)" id="tab-btn-2" class="px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">
+                    2. تنوع الفطريات والأشنات (ورقة 12)
+                </button>
+                <button onclick="switchSummaryTab(3)" id="tab-btn-3" class="px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">
+                    3. فوائد ومفاهيم هامة
+                </button>
+            </div>
+
+            <!-- محتوى التبويبات -->
+            <div class="p-5 overflow-y-auto space-y-4 text-sm leading-relaxed">
+                <!-- تبويب 1 -->
+                <div id="summary-tab-1" class="space-y-3">
+                    <div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700/70">
+                        <h4 class="font-extrabold text-emerald-400 mb-1">🔹 الخصائص الأساسية لمملكة الفطريات:</h4>
+                        <ul class="list-disc list-inside text-slate-200 space-y-1 text-xs sm:text-sm">
+                            <li><strong>نوع الخلايا:</strong> حقيقية النواة.</li>
+                            <li><strong>عدد الخلايا:</strong> معظمها عديدة الخلايا، وبعضها وحيدة خلية (مثل الخميرة).</li>
+                            <li><strong>التغذية:</strong> غير ذاتية التغذية (تهضم غذاءها خارج خلاياها ثم تمتصه).</li>
+                            <li><strong>التعضي:</strong> بعضها لديها أعضاء.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700/70">
+                        <h4 class="font-extrabold text-teal-400 mb-1">🔹 تركيب جسم الفطريات (3 مكونات):</h4>
+                        <ul class="list-disc list-inside text-slate-200 space-y-1 text-xs sm:text-sm">
+                            <li><strong>الجدار الخلوي:</strong> مكون من مادة <strong>الكايتين</strong> (وليس السيليلوز).</li>
+                            <li><strong>الخيوط الفطرية (الهيفات):</strong> سلسلة خلايا متلاصقة؛ فوق التربة تسمى <strong>الجسم الثمري</strong>، وتحت التربة تسمى <strong>الغزل الفطري</strong> (وظيفته امتصاص الغذاء).</li>
+                            <li><strong>الحواجز:</strong> إما <strong>مجزأة (مقسمة)</strong> أو <strong>غير مجزأة (المدمج الخلوي)</strong>.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700/70">
+                        <h4 class="font-extrabold text-amber-400 mb-1">🔹 التغذية والتكاثر:</h4>
+                        <ul class="list-disc list-inside text-slate-200 space-y-1 text-xs sm:text-sm">
+                            <li><strong>طرق التغذية:</strong> مترممة (على البقايا الميتة)، متطفلة (تسبب المرض للعائل)، متقايضة (تبادل منفعة).</li>
+                            <li><strong>التكاثر اللاجنسي:</strong> التبرعم (كالخميرة)، التجزؤ، وإنتاج الأبواغ (خلية أحادية 1n تنبت مباشرة).</li>
+                            <li><strong>التكاثر الجنسي:</strong> عن طريق الانقسام الاختزالي وينتج عنه أبواغ جنسية.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- تبويب 2 -->
+                <div id="summary-tab-2" class="hidden space-y-3">
+                    <div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700/70">
+                        <h4 class="font-extrabold text-emerald-400 mb-1">1️⃣ الفطريات اللزجة المختلطة:</h4>
+                        <p class="text-slate-200 text-xs sm:text-sm">كلها وحيدة خلية، تعيش في الماء، تشبه الطلائعيات، وأبواغها تحتوي على <strong>أسواط</strong> (مثل عفن الماء).</p>
+                    </div>
+                    <div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700/70">
+                        <h4 class="font-extrabold text-teal-400 mb-1">2️⃣ الفطريات الاقترانية:</h4>
+                        <p class="text-slate-200 text-xs sm:text-sm">كلها عديدة خلايا وتسمى فطريات العفن مثل <strong>عفن الخبز</strong>. في تكاثرها الجنسي يندمج خيط موجب (+) وسالب (-) لتكوين لاقحة (2n) تصبح بوغاً جنسياً ينقسم اختزالياً عند تحسن الظروف.</p>
+                    </div>
+                    <div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700/70">
+                        <h4 class="font-extrabold text-indigo-400 mb-1">3️⃣ الفطريات الكيسية:</h4>
+                        <p class="text-slate-200 text-xs sm:text-sm"><strong>أكبر أقسام الفطريات</strong>. منها وحيد خلية (الخميرة) وعديد خلايا (الكمأة/الفقع). تتكاثر لا جنسياً بإنتاج <strong>أبواغ كونيدية</strong> في نهاية الخيط الفطري.</p>
+                    </div>
+                    <div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700/70">
+                        <h4 class="font-extrabold text-amber-400 mb-1">4️⃣ الفطريات الدعامية (والناقصة):</h4>
+                        <p class="text-slate-200 text-xs sm:text-sm"><strong>الدعامية:</strong> تسمى المشروم (عيش الغراب)، تنتج أبواغاً دعامية في الخياشيم أسفل القلنسوة.<br><strong>الناقصة:</strong> فطريات لا تقوم بالتكاثر الجنسي مثل بقية الأقسام.</p>
+                    </div>
+                    <div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700/70">
+                        <h4 class="font-extrabold text-rose-400 mb-1">🌿 الأشنات والمؤشر الحيوي:</h4>
+                        <p class="text-slate-200 text-xs sm:text-sm">علاقة تقايضية بين الفطريات والطحالب/البكتيريا الخضراء المزرقة. تعد <strong>مؤشراً حيوياً</strong> مهماً لأنها سريعة التأثر بملوثات الهواء (اختفاؤها يدل على تلوث الهواء).</p>
+                    </div>
+                </div>
+
+                <!-- تبويب 3 -->
+                <div id="summary-tab-3" class="hidden space-y-3">
+                    <div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700/70">
+                        <h4 class="font-extrabold text-emerald-400 mb-1">💊 فوائد الفطريات للإنسان والنبات:</h4>
+                        <ul class="list-disc list-inside text-slate-200 space-y-1 text-xs sm:text-sm">
+                            <li><strong>الطب:</strong> استخراج المضاد الحيوي <strong>البنسلين</strong> (من فطر البنسليوم).</li>
+                            <li><strong>الغذاء:</strong> فطر المشروم والكمأة، واستخدام <strong>الخميرة</strong> في صناعة الخبز.</li>
+                            <li><strong>الفطريات الجذرية:</strong> تفيد النباتات بزيادة مساحة سطح الجذر لامتصاص الماء والمغذيات (كما تفيد درنات البطاطس بامتصاص الماء).</li>
+                            <li><strong>تنبيه هام:</strong> الفطريات <strong>ليست</strong> مصدراً للأكسجين ولا تحتوي على بلاستيدات خضراء!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تذييل النافذة -->
+            <div class="p-4 border-t border-slate-800 bg-slate-900/90 text-center">
+                <button onclick="closeSummaryModal()" class="w-full sm:w-auto px-8 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition">
+                    فهمت، لنبدأ اللعب! 🚀
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- صندوق تنبيه مخصص (بديل alert/confirm) -->
+    <div id="custom-dialog" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-6 text-center space-y-4 border border-slate-700 animate-pop">
+            <div id="dialog-icon" class="text-4xl">⚠️</div>
+            <h4 id="dialog-title" class="text-lg font-extrabold text-white">تأكيد الإجراء</h4>
+            <p id="dialog-msg" class="text-sm text-slate-300">هل أنت متأكد؟</p>
+            <div class="flex items-center justify-center gap-3 pt-2">
+                <button id="dialog-confirm-btn" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm transition">
+                    نعم، متأكد
+                </button>
+                <button onclick="closeCustomDialog()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== كود JavaScript والمنطق البرمجي ==================== -->
+    <script>
+        // ==================== 1. بنك الأسئلة الشامل لجميع الأوراق الأربعة ====================
+        const questionBank = {
+            // المرحلة 1: ورقة عمل 11 - مدخل إلى الفطريات (17 سؤالاً)
+            stage1: [
+                {
+                    id: "s1_1",
+                    tag: "ورقة 11 • خصائص الفطريات",
+                    q: "ما نوع الخلايا في جميع مخلوقات مملكة الفطريات؟",
+                    options: ["حقيقية النواة", "بدائية النواة", "عديمة النواة", "خلايا أولية غير محاطة بغشاء"],
+                    answer: "حقيقية النواة",
+                    explanation: "تتميز مملكة الفطريات بأن جميع أفرادها مخلوقات حقيقية النواة (تحتوي على نواة وعضيات محاطة بأغشية)."
+                },
+                {
+                    id: "s1_2",
+                    tag: "ورقة 11 • خصائص الفطريات",
+                    q: "كيف يكون عدد الخلايا في أجسام مخلوقات مملكة الفطريات؟",
+                    options: ["بعضها وحيدة خلية وبعضها عديدة الخلايا", "جميعها وحيدة خلية فقط", "جميعها عديدة الخلايا فقط", "لا تتكون من خلايا"],
+                    answer: "بعضها وحيدة خلية وبعضها عديدة الخلايا",
+                    explanation: "أغلب الفطريات عديدة الخلايا مثل المشروم، وبعضها وحيد الخلية مثل فطر الخميرة."
+                },
+                {
+                    id: "s1_3",
+                    tag: "ورقة 11 • خصائص الفطريات",
+                    q: "ما نوع التغذية في مملكة الفطريات؟",
+                    options: ["غير ذاتية التغذية", "ذاتية التغذية الضوئية", "ذاتية التغذية الكيميائية", "تجمع بين البناء الضوئي والترمم"],
+                    answer: "غير ذاتية التغذية",
+                    explanation: "جميع الفطريات غير ذاتية التغذية، حيث تفرز إنزيمات لهضم غذائها خارج خلاياها ثم تمتصه."
+                },
+                {
+                    id: "s1_4",
+                    tag: "ورقة 11 • خصائص الفطريات",
+                    q: "ما مستوى التعضي في مملكة الفطريات؟",
+                    options: ["بعضها لديها أعضاء", "جميعها لا تحتوي على أي أعضاء", "جميعها تمتلك أجهزة حيوية معقدة", "تتكون من نسيج واحد فقط"],
+                    answer: "بعضها لديها أعضاء",
+                    explanation: "من خصائص مملكة الفطريات الأساسية في مستوى التعضي أن بعضها لديها أعضاء."
+                },
+                {
+                    id: "s1_5",
+                    tag: "ورقة 11 • تركيب الفطريات",
+                    q: "من أي مادة يتكون الجدار الخلوي في خلايا الفطريات؟",
+                    options: ["الكايتين", "السيليلوز", "الببتيدوجلايكان", "اللجنين"],
+                    answer: "الكايتين",
+                    explanation: "تحتوي خلايا الفطريات على جدار خلوي مكون من مادة عديدة التسكر قوية ومرنة تسمى الكايتين (وليس السيليلوز كما في النباتات)."
+                },
+                {
+                    id: "s1_6",
+                    tag: "ورقة 11 • تركيب الفطريات",
+                    q: "سلسلة الخلايا المتلاصقة التي يتكون منها جسم الفطريات عديدة الخلايا تسمى:",
+                    options: ["الخيوط الفطرية (الهيفات)", "الأبواغ الكونيدية", "الأشواك الخلوية", "البلاستيدات"],
+                    answer: "الخيوط الفطرية (الهيفات)",
+                    explanation: "يتكون جسم الفطريات عديدة الخلايا من وحدات بناء أساسية هي سلاسل خلايا متلاصقة تسمى الخيوط الفطرية أو الهيفات."
+                },
+                {
+                    id: "s1_7",
+                    tag: "ورقة 11 • تركيب الفطريات",
+                    q: "ماذا تسمى الخيوط الفطرية الموجودة فوق سطح التربة؟",
+                    options: ["الجسم الثمري", "الغزل الفطري", "أشباه الجذور", "المدمج الخلوي"],
+                    answer: "الجسم الثمري",
+                    explanation: "الخيوط الفطرية التي تنمو فوق سطح التربة تكون التركيب التكاثري الذي يسمى الجسم الثمري."
+                },
+                {
+                    id: "s1_8",
+                    tag: "ورقة 11 • تركيب الفطريات",
+                    q: "الخيوط الفطرية الموجودة تحت سطح التربة ووظيفتها امتصاص الغذاء تسمى:",
+                    options: ["الغزل الفطري", "الجسم الثمري", "الحامل البوغي", "القلنسوة"],
+                    answer: "الغزل الفطري",
+                    explanation: "يمتد الغزل الفطري تحت سطح التربة بشكل متفرع لزيادة مساحة السطح وامتصاص الغذاء."
+                },
+                {
+                    id: "s1_9",
+                    tag: "ورقة 11 • الحواجز",
+                    q: "ماذا تسمى الخيوط الفطرية غير المجزأة (التي لا تحتوي على حواجز بين الخلايا)؟",
+                    options: ["المدمج الخلوي", "الغزل المقسم", "الجسم الثمري", "الأبواغ السوطية"],
+                    answer: "المدمج الخلوي",
+                    explanation: "الخيوط الفطرية غير المجزأة يتحرك فيها السيتوبلازم بحرية وتسمى المدمج الخلوي."
+                },
+                {
+                    id: "s1_10",
+                    tag: "ورقة 11 • الحواجز",
+                    q: "تنقسم الخيوط الفطرية من حيث وجود الحواجز إلى نوعين هما:",
+                    options: ["مجزأة (مقسمة) وغير مجزأة (مدمج خلوي)", "ذاتية وغير ذاتية", "سطحية وجوفية", "سوطية وهدبية"],
+                    answer: "مجزأة (مقسمة) وغير مجزأة (مدمج خلوي)",
+                    explanation: "الحواجز هي جدر عرضية تقسم الخيط الفطري إلى خلايا، ولذلك توجد خيوط مجزأة وأخرى غير مجزأة."
+                },
+                {
+                    id: "s1_11",
+                    tag: "ورقة 11 • طرق التغذية",
+                    q: "الفطريات التي تتغذى على بقايا المخلوقات الميتة أو الفضلات العضوية تسمى:",
+                    options: ["فطريات مترممة", "فطريات متطفلة", "فطريات متقايضة", "فطريات ذاتية"],
+                    answer: "فطريات مترممة",
+                    explanation: "الترمم هو التغذي على بقايا المخلوقات الحية الميتة والفضلات العضوية، وهي محللات تعيد المغذيات للبيئة."
+                },
+                {
+                    id: "s1_12",
+                    tag: "ورقة 11 • طرق التغذية",
+                    q: "الفطريات التي تحصل على غذائها من مخلوق آخر (العائل) وتسبب له المرض تسمى:",
+                    options: ["فطريات متطفلة", "فطريات مترممة", "فطريات متقايضة", "فطريات رمية"],
+                    answer: "فطريات متطفلة",
+                    explanation: "الفطريات المتطفلة تمتص الغذاء من خلايا العائل الحية وتسبب له الضرر والمرض."
+                },
+                {
+                    id: "s1_13",
+                    tag: "ورقة 11 • طرق التغذية",
+                    q: "الفطريات التي تعتمد على تبادل المنفعة مع مخلوقات أخرى تسمى:",
+                    options: ["فطريات متقايضة", "فطريات متطفلة", "فطريات مترممة", "فطريات مفترسة"],
+                    answer: "فطريات متقايضة",
+                    explanation: "المقايضة علاقة تكافلية يستفيد فيها الفطر والمخلوق الآخر معاً (مثل الأشنات والفطريات الجذرية)."
+                },
+                {
+                    id: "s1_14",
+                    tag: "ورقة 11 • التكاثر",
+                    q: "ينقسم التكاثر في مملكة الفطريات إلى:",
+                    options: ["تكاثر جنسي وتكاثر لا جنسي", "تكاثر لا جنسي فقط", "تكاثر جنسي فقط", "انشطار ثنائي فقط"],
+                    answer: "تكاثر جنسي وتكاثر لا جنسي",
+                    explanation: "تتكاثر الفطريات لا جنسياً (بالتبرعم أو التجزؤ أو الأبواغ) وجنسياً عن طريق الانقسام الاختزالي."
+                },
+                {
+                    id: "s1_15",
+                    tag: "ورقة 11 • التكاثر",
+                    q: "يحدث التكاثر الجنسي في الفطريات عن طريق:",
+                    options: ["الانقسام الاختزالي وينتج عنه أبواغ جنسية", "التبرعم الجانبي للخلية", "تجزؤ الغزل الفطري", "الانقسام المتساوي فقط"],
+                    answer: "الانقسام الاختزالي وينتج عنه أبواغ جنسية",
+                    explanation: "في التكاثر الجنسي يحدث انقسام اختزالي ينتج عنه أبواغ جنسية تزيد التنوع الوراثي."
+                },
+                {
+                    id: "s1_16",
+                    tag: "ورقة 11 • التكاثر",
+                    q: "من طرق التكاثر اللاجنسي في الفطريات:",
+                    options: ["التبرعم، التجزؤ، وإنتاج الأبواغ", "الانقسام الاختزالي والتلقيح", "الاقتران وتكوين اللاقحة (2n)", "الإخصاب الخارجي"],
+                    answer: "التبرعم، التجزؤ، وإنتاج الأبواغ",
+                    explanation: "تشمل طرق التكاثر اللاجنسي الثلاث في الفطريات: التبرعم، التجزؤ، وإنتاج الأبواغ."
+                },
+                {
+                    id: "s1_17",
+                    tag: "ورقة 11 • التكاثر",
+                    q: "ما هو البوغ في الفطريات؟",
+                    options: [
+                        "خلية غير جنسية أحادية العدد الكروموسومي (1n) تنبت مباشرة لتكون فطراً جديداً",
+                        "خلية ثنائية العدد الكروموسومي (2n) تحتاج لإخصاب",
+                        "عضو مسؤول عن البناء الضوئي في الفطر",
+                        "جزء من الجدار الخلوي مكون من السيليلوز"
+                    ],
+                    answer: "خلية غير جنسية أحادية العدد الكروموسومي (1n) تنبت مباشرة لتكون فطراً جديداً",
+                    explanation: "البوغ خلية تكاثرية غير جنسية أحادية المجموعة الكروموسومية (1n) محاطة بغلاف، تنبت مباشرة عند توفر الظروف المناسبة."
+                }
+            ],
+
+            // المرحلة 2: ورقة عمل 12 - تنوع مملكة الفطريات والأشنات (15 سؤالاً)
+            stage2: [
+                {
+                    id: "s2_1",
+                    tag: "ورقة 12 • تصنيف الفطريات",
+                    q: "على أي أساس تقسم مملكة الفطريات إلى 4 أقسام رئيسية؟",
+                    options: ["حسب تركيبها وطريقة تكاثرها", "حسب لون الجسم الثمري وحجمه", "حسب قدرتها على البناء الضوئي", "حسب نوع الكلوروفيل بداخلها"],
+                    answer: "حسب تركيبها وطريقة تكاثرها",
+                    explanation: "تصنف الفطريات إلى 4 أقسام رئيسية بناءً على تركيبها الخلوي وطريقة تكاثرها."
+                },
+                {
+                    id: "s2_2",
+                    tag: "ورقة 12 • الفطريات اللزجة المختلطة",
+                    q: "ما الصفة الفريدة التي تميز أبواغ الفطريات اللزجة المختلطة؟",
+                    options: ["تحتوي على أسواط", "محمولة على خياشيم", "تتكون داخل أكياس ثمرية", "لا تتحرك أبداً"],
+                    answer: "تحتوي على أسواط",
+                    explanation: "الفطريات اللزجة المختلطة وحيدة الخلية وتنتج أبواغاً سوطية تساعدها على السباحة في الماء، لذا تشبه الطلائعيات."
+                },
+                {
+                    id: "s2_3",
+                    tag: "ورقة 12 • الفطريات اللزجة المختلطة",
+                    q: "أي الفطريات التالية وحيدة الخلية وتشبه الطلائعيات كثيراً مثل عفن الماء؟",
+                    options: ["الفطريات اللزجة المختلطة", "الفطريات الدعامية", "الفطريات الاقترانية", "الفطريات الكيسية"],
+                    answer: "الفطريات اللزجة المختلطة",
+                    explanation: "الفطريات اللزجة المختلطة كلها وحيدة خلية، تعيش في الماء، وتشبه الطلائعيات كثيراً."
+                },
+                {
+                    id: "s2_4",
+                    tag: "ورقة 12 • الفطريات الاقترانية",
+                    q: "تنتمي فطريات العفن (مثل عفن الخبز) إلى قسم:",
+                    options: ["الفطريات الاقترانية", "الفطريات اللزجة المختلطة", "الفطريات الدعامية", "الفطريات الكيسية"],
+                    answer: "الفطريات الاقترانية",
+                    explanation: "الفطريات الاقترانية كلها عديدة الخلايا وتسمى أيضاً فطريات العفن ومن أشهر أمثلتها عفن الخبز."
+                },
+                {
+                    id: "s2_5",
+                    tag: "ورقة 12 • دورة حياة عفن الخبز",
+                    q: "في التكاثر الجنسي لعفن الخبز، ماذا ينتج عن اندماج الخلايا المشيجية (1n) للخيطين الموجب والسالب؟",
+                    options: ["اللاقحة (2n) التي تحاط بجدار سميك وتصبح بوغاً جنسياً", "أبواغ سوطية تسبح في الماء", "أبواغ كونيدية في نهاية الخيط", "حافظة بوغية لا جنسية"],
+                    answer: "اللاقحة (2n) التي تحاط بجدار سميك وتصبح بوغاً جنسياً",
+                    explanation: "تندمج الخليتان المشيجيتان (1n) لتكونا لاقحة (2n) تحاط بجدار سميك وتصبح بوغاً جنسياً يقاوم الظروف القاسية."
+                },
+                {
+                    id: "s2_6",
+                    tag: "ورقة 12 • دورة حياة عفن الخبز",
+                    q: "ماذا يحدث للبوغ الجنسي (2n) في عفن الخبز عندما تصبح الظروف البيئية مناسبة؟",
+                    options: ["ينقسم انقساماً اختزالياً ليعطي خيطاً فطرياً جديداً", "يتحول إلى خلية بكتيرية", "يموت ويتحلل فوراً", "يقوم بعملية البناء الضوئي"],
+                    answer: "ينقسم انقساماً اختزالياً ليعطي خيطاً فطرياً جديداً",
+                    explanation: "عند تحسن الظروف، ينقسم البوغ الجنسي انقساماً اختزالياً ليعطي خيطاً فطرياً جديداً."
+                },
+                {
+                    id: "s2_7",
+                    tag: "ورقة 12 • الفطريات الكيسية",
+                    q: "ما هو أكبر أقسام مملكة الفطريات؟",
+                    options: ["الفطريات الكيسية", "الفطريات الدعامية", "الفطريات الاقترانية", "الفطريات اللزجة المختلطة"],
+                    answer: "الفطريات الكيسية",
+                    explanation: "تعد الفطريات الكيسية أكبر أقسام الفطريات، وتضم أنواعاً وحيدة الخلية وعديدة الخلايا."
+                },
+                {
+                    id: "s2_8",
+                    tag: "ورقة 12 • الفطريات الكيسية",
+                    q: "من الأمثلة على الفطريات الكيسية عديدة الخلايا:",
+                    options: ["فطر الكمأة (الفقع)", "عفن الخبز", "فطر عيش الغراب (المشروم)", "عفن الماء"],
+                    answer: "فطر الكمأة (الفقع)",
+                    explanation: "فطر الكمأة أو ما نسميه محلياً (الفقع) هو مثال على الفطريات الكيسية عديدة الخلايا، بينما الخميرة مثال على وحيدة الخلية."
+                },
+                {
+                    id: "s2_9",
+                    tag: "ورقة 12 • الفطريات الكيسية",
+                    q: "تتكاثر الفطريات الكيسية لا جنسياً بواسطة إنتاج أبواغ في نهاية الخيط الفطري تسمى:",
+                    options: ["الأبواغ الكونيدية", "الأبواغ الدعامية", "الأبواغ السوطية", "الأبواغ الجنسية"],
+                    answer: "الأبواغ الكونيدية",
+                    explanation: "تنتج الفطريات الكيسية أبواغاً لا جنسية خارجية في نهاية الخيط الفطري تسمى الأبواغ الكونيدية."
+                },
+                {
+                    id: "s2_10",
+                    tag: "ورقة 12 • الفطريات الدعامية",
+                    q: "أشهر مثال على الفطريات الدعامية هو:",
+                    options: ["فطر عيش الغراب (المشروم)", "فطر الخميرة", "عفن الخبز", "فطر الكمأة"],
+                    answer: "فطر عيش الغراب (المشروم)",
+                    explanation: "تسمى الفطريات الدعامية أيضاً بالمشروم، وأشهر مثال عليها فطر عيش الغراب."
+                },
+                {
+                    id: "s2_11",
+                    tag: "ورقة 12 • الفطريات الدعامية",
+                    q: "أين تُحمل الأبواغ الدعامية في فطر عيش الغراب (المشروم)؟",
+                    options: ["على الخياشيم أسفل القلنسوة في الجسم الثمري الدعامي", "داخل حوافظ بوغية كروية", "على أسواط متحركة", "تحت سطح التربة في الغزل الفطري"],
+                    answer: "على الخياشيم أسفل القلنسوة في الجسم الثمري الدعامي",
+                    explanation: "تتكاثر الفطريات الدعامية جنسياً بإنتاج أبواغ دعامية محمولة على الخياشيم في الجسم الثمري الدعامي."
+                },
+                {
+                    id: "s2_12",
+                    tag: "ورقة 12 • الفطريات الناقصة",
+                    q: "لماذا سميت الفطريات الناقصة بهذا الاسم؟",
+                    options: ["لأنها لا تقوم بالتكاثر الجنسي مثل بقية الأقسام", "لأنها لا تحتوي على جدار خلوي", "لأنها تفتقر إلى السيتوبلازم", "لأنها لا تتغذى أبداً"],
+                    answer: "لأنها لا تقوم بالتكاثر الجنسي مثل بقية الأقسام",
+                    explanation: "سميت الفطريات الناقصة بهذا الاسم لعدم ملاحظة مراحل تكاثر جنسي في دورة حياتها."
+                },
+                {
+                    id: "s2_13",
+                    tag: "ورقة 12 • البناء الضوئي",
+                    q: "هل تستطيع الفطريات القيام بعملية البناء الضوئي؟ ولماذا؟",
+                    options: ["لا، لأنها غير ذاتية التغذية وتفتقر للكلوروفيل", "نعم، لأنها تشبه النباتات في الجدار الخلوي", "نعم، في وجود ضوء الشمس فقط", "لا، لأنها تعيش في الظلام الدامس فقط"],
+                    answer: "لا، لأنها غير ذاتية التغذية وتفتقر للكلوروفيل",
+                    explanation: "لا تستطيع الفطريات القيام بالبناء الضوئي لأنها غير ذاتية التغذية ولا تمتلك بلاستيدات خضراء."
+                },
+                {
+                    id: "s2_14",
+                    tag: "ورقة 12 • الأشنات",
+                    q: "ما هي الأشنات؟",
+                    options: [
+                        "علاقة تقايضية (تبادل منفعة) بين الفطريات وبعض الطلائعيات أو البكتيريا التي تقوم بالبناء الضوئي",
+                        "نوع من الفطريات المتطفلة على جذور الأشجار",
+                        "أبواغ جنسية تنتجها الفطريات الدعامية",
+                        "مرض فطري يصيب الإنسان"
+                    ],
+                    answer: "علاقة تقايضية (تبادل منفعة) بين الفطريات وبعض الطلائعيات أو البكتيريا التي تقوم بالبناء الضوئي",
+                    explanation: "في الأشنات توفر الطحالب/البكتيريا الغذاء للفطر بالبناء الضوئي، ويوفر الفطر لها الماء والأملاح والمأوى."
+                },
+                {
+                    id: "s2_15",
+                    tag: "ورقة 12 • الأشنات",
+                    q: "علل: تعتبر الأشنات مؤشراً حيوياً مهماً على نقاء البيئة؟",
+                    options: ["لأنها سريعة التأثر بملوثات الهواء", "لأنها تنمو بسرعة في المناطق الصناعية الملوثة", "لأنها تقضي على الحشرات الضارة", "لأنها تخزن ثاني أكسيد الكربون فقط"],
+                    answer: "لأنها سريعة التأثر بملوثات الهواء",
+                    explanation: "تمتص الأشنات الماء والمعادن مباشرة من الهواء، لذا تموت سريعاً عند تلوث الهواء وتُعد مؤشراً حيوياً."
+                }
+            ],
+
+            // المرحلة 3: جميع أسئلة الاختيار من متعدد الـ 19 من أوراق 3 و 4
+            stage3: [
+                {
+                    id: "s3_1",
+                    tag: "بنك الأسئلة • سؤال 1",
+                    q: "مخلوقات حية غير ذاتية التغذي تحلل الغذاء قبل امتصاصه:",
+                    options: ["الفطريات", "النباتات", "الطحالب", "الفيروسات"],
+                    answer: "الفطريات",
+                    explanation: "تهضم الفطريات غذاءها خارجياً بإفراز إنزيمات محللة ثم تمتص المواد المهضومة."
+                },
+                {
+                    id: "s3_2",
+                    tag: "بنك الأسئلة • سؤال 2",
+                    q: "مادة عديدة التسكر يتكون منها الجدار الخلوي للفطريات:",
+                    options: ["الكايتين", "السيليلوز", "اللجنين", "السيوبرين"],
+                    answer: "الكايتين",
+                    explanation: "الكايتين مادة عديدة التسكر قوية ومرنة تدخل في تركيب الجدار الخلوي للفطريات."
+                },
+                {
+                    id: "s3_3",
+                    tag: "بنك الأسئلة • سؤال 3",
+                    q: "فطر الخميرة يتكاثر بواسطة:",
+                    options: ["التبرعم", "التجزؤ", "إنتاج الأبواغ الدعامية", "التجدد"],
+                    answer: "التبرعم",
+                    explanation: "فطر الخميرة وحيد الخلية ويتكاثر لا جنسياً عن طريق التبرعم."
+                },
+                {
+                    id: "s3_4",
+                    tag: "بنك الأسئلة • سؤال 4",
+                    q: "التركيب التكاثري لفطر عيش الغراب يسمى:",
+                    options: ["الجسم الثمري", "الخيوط الفطرية", "الغزل الفطري", "الحواجز"],
+                    answer: "الجسم الثمري",
+                    explanation: "الجسم الثمري هو الجزء الظاهر فوق التربة في فطر عيش الغراب وهو التركيب المسؤول عن التكاثر."
+                },
+                {
+                    id: "s3_5",
+                    tag: "بنك الأسئلة • سؤال 5",
+                    q: "أي الطرق التالية لا تعد من طرق التغذي في الفطريات؟",
+                    options: ["البناء الضوئي", "الترمم", "التطفل", "التكافل"],
+                    answer: "البناء الضوئي",
+                    explanation: "الفطريات غير ذاتية التغذية ولا تقوم بالبناء الضوئي، وإنما تتغذى بالترمم أو التطفل أو التكافل (التقايض)."
+                },
+                {
+                    id: "s3_6",
+                    tag: "بنك الأسئلة • سؤال 6",
+                    q: "أحد الصفات التالية لا تعد من خصائص الفطريات اللزجة المختلطة:",
+                    options: ["عديدة الخلايا", "تعيش في الماء", "تنتج أبواغاً سوطية", "جدارها مكون من الكايتين"],
+                    answer: "عديدة الخلايا",
+                    explanation: "الفطريات اللزجة المختلطة كلها وحيدة الخلية وليست عديدة الخلايا."
+                },
+                {
+                    id: "s3_7",
+                    tag: "بنك الأسئلة • سؤال 7",
+                    q: "أي الفطريات التالية تنتج أبواغاً سوطية؟",
+                    options: ["الفطريات اللزجة المختلطة", "الفطريات الاقترانية", "الفطريات الكيسية", "الفطريات الدعامية"],
+                    answer: "الفطريات اللزجة المختلطة",
+                    explanation: "الفطريات اللزجة المختلطة هي القسم الوحيد الذي ينتج أبواغاً مزودة بأسواط."
+                },
+                {
+                    id: "s3_8",
+                    tag: "بنك الأسئلة • سؤال 8",
+                    q: "عفن الخبز من الفطريات:",
+                    options: ["الاقترانية", "اللزجة", "الكيسية", "الدعامية"],
+                    answer: "الاقترانية",
+                    explanation: "يُصنف عفن الخبز ضمن الفطريات الاقترانية."
+                },
+                {
+                    id: "s3_9",
+                    tag: "بنك الأسئلة • سؤال 9",
+                    q: "المضاد الحيوي البنسلين يستخرج من:",
+                    options: ["الفطريات", "البكتيريا", "الطحالب", "النباتات"],
+                    answer: "الفطريات",
+                    explanation: "يُستخرج المضاد الحيوي البنسلين من فطر البنسليوم (أحد الفطريات الكيسية/الناقصة)."
+                },
+                {
+                    id: "s3_10",
+                    tag: "بنك الأسئلة • سؤال 10",
+                    q: "أي التالي يدخل في صناعة الخبز؟",
+                    options: ["الخميرة", "البنسليوم", "البكتيريا العصوية", "البكتيريا العنقودية"],
+                    answer: "الخميرة",
+                    explanation: "تُستخدم الخميرة في صناعة الخبز لإنتاج غاز ثاني أكسيد الكربون الذي يجعل العجين ينتفخ."
+                },
+                {
+                    id: "s3_11",
+                    tag: "بنك الأسئلة • سؤال 11",
+                    q: "أي مما يلي ليس من فوائد الفطريات؟",
+                    options: ["مصدر للأكسجين", "غذاء للإنسان", "صناعة الخبز", "إنتاج بعض المضادات الحيوية"],
+                    answer: "مصدر للأكسجين",
+                    explanation: "الفطريات لا تقوم بالبناء الضوئي، لذا فهي ليست مصدراً للأكسجين."
+                },
+                {
+                    id: "s3_12",
+                    tag: "بنك الأسئلة • سؤال 12",
+                    q: "تعد الأشنات مؤشراً حيوياً مهماً لأنها:",
+                    options: ["سريعة التأثر بملوثات الهواء", "مقاومة للجفاف", "وحيدة الخلية", "تقيم علاقات تكافلية"],
+                    answer: "سريعة التأثر بملوثات الهواء",
+                    explanation: "حساسيتها العالية لملوثات الهواء تجعلها مؤشراً حيوياً دقيقاً على جودة الهواء."
+                },
+                {
+                    id: "s3_13",
+                    tag: "بنك الأسئلة • سؤال 13",
+                    q: "أي مما يلي يعد مؤشراً على تلوث البيئة؟",
+                    options: ["الأشنات", "الحشائش", "أعداد الحشرات", "أعداد الحيوانات"],
+                    answer: "الأشنات",
+                    explanation: "تُستخدم الأشنات كمؤشر حيوي لقياس مدى نقاء أو تلوث الهواء في البيئة."
+                },
+                {
+                    id: "s3_14",
+                    tag: "بنك الأسئلة • سؤال 14",
+                    q: "لاحظت عند دخولك الغابة اختفاء الأشنات، هذا يدل على:",
+                    options: ["تلوث الهواء", "زيادة الرطوبة", "تلوث الماء", "كثرة آكلات الأعشاب"],
+                    answer: "تلوث الهواء",
+                    explanation: "اختفاء الأشنات أو موتها في الغابات يُعد دليلاً مباشراً على ارتفاع نسبة تلوث الهواء."
+                },
+                {
+                    id: "s3_15",
+                    tag: "بنك الأسئلة • سؤال 15",
+                    q: "المخلوق الحساس للظروف البيئية المتغيرة يسمى:",
+                    options: ["المؤشر الحيوي", "المؤشر الفيزيائي", "المؤشر الكيميائي", "المؤشر الطبيعي"],
+                    answer: "المؤشر الحيوي",
+                    explanation: "المؤشر الحيوي هو مخلوق حي حساس للتغيرات البيئية يعطي دلالة على صحة النظام البيئي."
+                },
+                {
+                    id: "s3_16",
+                    tag: "بنك الأسئلة • سؤال 16",
+                    q: "فائدة الفطريات التي تنمو على درنات البطاطس:",
+                    options: ["امتصاص الماء", "تقليص حجم الدرنة", "امتصاص الضوء", "حماية الجذور"],
+                    answer: "امتصاص الماء",
+                    explanation: "تساعد الفطريات الجذرية التي تنمو على درنات البطاطس في امتصاص الماء والمغذيات من التربة."
+                },
+                {
+                    id: "s3_17",
+                    tag: "بنك الأسئلة • سؤال 17",
+                    q: "كيف تفيد الفطريات الجذرية النباتات؟",
+                    options: ["تزيد مساحة سطح الجذر", "تجمع الضوء", "تقلل الحاجة للماء", "تخفض درجة الحرارة"],
+                    answer: "تزيد مساحة سطح الجذر",
+                    explanation: "تتشابك خيوط الفطريات الجذرية مع جذور النبات فتزيد مساحة سطح الامتصاص للماء والأملاح المعدنية."
+                },
+                {
+                    id: "s3_18",
+                    tag: "بنك الأسئلة • سؤال 18",
+                    q: "أي التالي لا يعد من طرق التكاثر اللاجنسي في الفطريات؟",
+                    options: ["التجدد", "التبرعم", "التجزؤ", "إنتاج الأبواغ"],
+                    answer: "التجدد",
+                    explanation: "طرق التكاثر اللاجنسي في الفطريات هي: التبرعم، التجزؤ، وإنتاج الأبواغ؛ أما التجدد فليس منها."
+                },
+                {
+                    id: "s3_19",
+                    tag: "بنك الأسئلة • سؤال 19",
+                    q: "أي التالي ليس من تركيب الفطريات؟",
+                    options: ["البلاستيدات الخضراء", "الخيوط الفطرية", "الغزل الفطري", "الجسم الثمري"],
+                    answer: "البلاستيدات الخضراء",
+                    explanation: "لا تحتوي الفطريات على بلاستيدات خضراء لأنها غير ذاتية التغذية."
+                }
+            ]
+        };
+
+        // ==================== 2. محرك الصوت (Web Audio API) ====================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'correct') {
+                    // نغمة صاعدة مبهجة
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14); // G5
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'wrong') {
+                    // نغمة خطأ لطيفة
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'win') {
+                    // نغمة الفوز
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    osc.frequency.setValueAtTime(1046.50, now + 0.3);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
+                }
+            } catch (e) {
+                console.warn("Audio error:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        // ==================== 3. إدارة الحالة والتخزين المحلي ====================
+        const STORAGE_KEY = 'fungi_biology_chapter5_v1';
+        let userProgress = {
+            bestScores: { 1: 0, 2: 0, 3: 0, 4: 0 },
+            completed: { 1: false, 2: false, 3: false, 4: false }
+        };
+
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    userProgress = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.warn("Storage read failed:", e);
+            }
+            updateHomeUI();
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(userProgress));
+            } catch (e) {
+                console.warn("Storage write failed:", e);
+            }
+            updateHomeUI();
+        }
+
+        function updateHomeUI() {
+            const totalScore = Object.values(userProgress.bestScores).reduce((a, b) => a + b, 0);
+            document.getElementById('global-score').textContent = totalScore;
+
+            let completedCount = 0;
+            for (let i = 1; i <= 4; i++) {
+                const best = userProgress.bestScores[i] || 0;
+                const isDone = userProgress.completed[i];
+                if (isDone) completedCount++;
+
+                const bestEl = document.getElementById(`best-stage-${i}`);
+                const badgeEl = document.getElementById(`badge-stage-${i}`);
+                if (bestEl) {
+                    bestEl.textContent = best > 0 ? `أفضل نتيجة: ${best}` : 'أفضل نتيجة: -';
+                }
+                if (badgeEl && isDone) {
+                    badgeEl.textContent = '✅ مكتملة';
+                    badgeEl.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                }
+            }
+
+            const percent = Math.round((completedCount / 4) * 100);
+            document.getElementById('completion-text').textContent = `${percent}%`;
+            document.getElementById('completion-bar').style.width = `${percent}%`;
+        }
+
+        // ==================== 4. منطق اللعبة والأسئلة ====================
+        let currentStage = 1;
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let streak = 0;
+        let hearts = 3;
+        let mistakes = [];
+        let timerInterval = null;
+        let timeLeft = 15;
+        let questionAnswered = false;
+
+        // دالة خلط المصفوفة عشوائياً (Fisher-Yates)
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startStage(stageNum) {
+            initAudio();
+            currentStage = stageNum;
+            currentIndex = 0;
+            score = 0;
+            correctCount = 0;
+            streak = 0;
+            hearts = 3;
+            mistakes = [];
+
+            let rawPool = [];
+            let stageName = "";
+
+            if (stageNum === 1) {
+                rawPool = questionBank.stage1;
+                stageName = "المرحلة 1: مدخل إلى الفطريات";
+            } else if (stageNum === 2) {
+                rawPool = questionBank.stage2;
+                stageName = "المرحلة 2: تنوع الفطريات والأشنات";
+            } else if (stageNum === 3) {
+                rawPool = questionBank.stage3;
+                stageName = "المرحلة 3: بنك الأسئلة الشامل (19 سؤالاً)";
+            } else if (stageNum === 4) {
+                // دمج كل الأسئلة واختيار 20 سؤالاً عشوائياً
+                const allQuestions = [
+                    ...questionBank.stage1,
+                    ...questionBank.stage2,
+                    ...questionBank.stage3
+                ];
+                rawPool = shuffleArray(allQuestions).slice(0, 20);
+                stageName = "المرحلة 4: تحدي السرعة الشامل ⚡";
+            }
+
+            // خلط الأسئلة وخيارات كل سؤال
+            currentQuestions = shuffleArray(rawPool).map(item => ({
+                ...item,
+                shuffledOptions: shuffleArray(item.options)
+            }));
+
+            // تهيئة واجهة اللعب
+            document.getElementById('stage-title-display').textContent = stageName;
+            document.getElementById('current-score').textContent = '0';
+            updateStreakUI();
+
+            // إظهار/إخفاء الأرواح والمؤقت حسب المرحلة
+            const heartsContainer = document.getElementById('hearts-container');
+            const timerWrapper = document.getElementById('timer-wrapper');
+            if (stageNum === 4) {
+                heartsContainer.classList.remove('hidden');
+                heartsContainer.classList.add('flex');
+                timerWrapper.classList.remove('hidden');
+                timerWrapper.classList.add('flex');
+                updateHeartsUI();
+            } else {
+                heartsContainer.classList.add('hidden');
+                heartsContainer.classList.remove('flex');
+                timerWrapper.classList.add('hidden');
+                timerWrapper.classList.remove('flex');
+            }
+
+            // التبديل إلى شاشة اللعب
+            showScreen('quiz-screen');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            clearInterval(timerInterval);
+            questionAnswered = false;
+
+            const qObj = currentQuestions[currentIndex];
+            const total = currentQuestions.length;
+
+            // تحديث العداد وشريط التقدم
+            document.getElementById('question-counter').textContent = `سؤال ${currentIndex + 1} من ${total}`;
+            const progressPercent = (currentIndex / total) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+            // عرض بيانات السؤال
+            document.getElementById('question-tag').textContent = qObj.tag;
+            document.getElementById('question-text').textContent = qObj.q;
+
+            // إخفاء صندوق التغذية الراجعة
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+
+            // بناء أزرار الخيارات
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            const letters = ['أ', 'ب', 'ج', 'د'];
+            qObj.shuffledOptions.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-right p-4 rounded-2xl bg-slate-800/80 hover:bg-slate-800 border-2 border-slate-700 hover:border-emerald-500/60 text-white font-bold text-sm sm:text-base flex items-center gap-3';
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-xs font-black text-emerald-400 shrink-0">
+                        ${letters[idx] || idx + 1}
+                    </span>
+                    <span class="flex-grow leading-snug">${optText}</span>
+                `;
+                btn.onclick = () => handleAnswer(optText, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            // بدء المؤقت في وضع التحدي
+            if (currentStage === 4) {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            timeLeft = 15;
+            updateTimerUI();
+            timerInterval = setInterval(() => {
+                timeLeft -= 0.1;
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    updateTimerUI();
+                    clearInterval(timerInterval);
+                    if (!questionAnswered) {
+                        handleTimeOut();
+                    }
+                } else {
+                    updateTimerUI();
+                }
+            }, 100);
+        }
+
+        function updateTimerUI() {
+            const pct = (timeLeft / 15) * 100;
+            const bar = document.getElementById('timer-bar');
+            const txt = document.getElementById('timer-text');
+            txt.textContent = `${Math.ceil(timeLeft)}ث`;
+            bar.style.width = `${pct}%`;
+
+            if (timeLeft <= 5) {
+                bar.className = 'h-full bg-rose-500 transition-all duration-100';
+                txt.className = 'text-xs font-bold text-rose-400 w-10 text-center';
+            } else {
+                bar.className = 'h-full bg-amber-400 transition-all duration-100';
+                txt.className = 'text-xs font-bold text-amber-400 w-10 text-center';
+            }
+        }
+
+        function handleTimeOut() {
+            questionAnswered = true;
+            playSound('wrong');
+            streak = 0;
+            updateStreakUI();
+
+            const qObj = currentQuestions[currentIndex];
+            mistakes.push({
+                q: qObj.q,
+                userAnswer: "انتهى الوقت ⏰",
+                correctAnswer: qObj.answer,
+                explanation: qObj.explanation
+            });
+
+            // تمييز الإجابة الصحيحة وتعطيل الأزرار
+            const buttons = document.getElementById('options-container').querySelectorAll('button');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent.includes(qObj.answer)) {
+                    btn.className = 'option-btn w-full text-right p-4 rounded-2xl bg-emerald-500/20 border-2 border-emerald-500 text-emerald-200 font-bold text-sm sm:text-base flex items-center gap-3';
+                }
+            });
+
+            hearts--;
+            updateHeartsUI();
+
+            showFeedback(false, "انتهى الوقت!", qObj.explanation);
+        }
+
+        function handleAnswer(selectedOption, clickedBtn) {
+            if (questionAnswered) return;
+            questionAnswered = true;
+            clearInterval(timerInterval);
+
+            const qObj = currentQuestions[currentIndex];
+            const isCorrect = (selectedOption === qObj.answer);
+            const buttons = document.getElementById('options-container').querySelectorAll('button');
+
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                const btnText = btn.querySelector('span:last-child').textContent;
+                if (btnText === qObj.answer) {
+                    btn.className = 'option-btn w-full text-right p-4 rounded-2xl bg-emerald-500/25 border-2 border-emerald-400 text-white font-bold text-sm sm:text-base flex items-center gap-3 shadow-lg shadow-emerald-500/15';
+                    btn.querySelector('span:first-child').className = 'w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center text-xs font-black shrink-0';
+                    btn.querySelector('span:first-child').textContent = '✓';
+                } else if (btn === clickedBtn && !isCorrect) {
+                    btn.className = 'option-btn w-full text-right p-4 rounded-2xl bg-rose-500/25 border-2 border-rose-500 text-rose-200 font-bold text-sm sm:text-base flex items-center gap-3 animate-shake';
+                    btn.querySelector('span:first-child').className = 'w-8 h-8 rounded-xl bg-rose-500 text-white flex items-center justify-center text-xs font-black shrink-0';
+                    btn.querySelector('span:first-child').textContent = '✕';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            if (isCorrect) {
+                playSound('correct');
+                correctCount++;
+                streak++;
+                // حساب النقاط مع مكافأة السلسلة والسرعة
+                const multiplier = Math.min(streak, 4);
+                const timeBonus = (currentStage === 4) ? Math.round(timeLeft * 5) : 0;
+                const earned = (100 * multiplier) + timeBonus;
+                score += earned;
+
+                document.getElementById('current-score').textContent = score;
+                updateStreakUI();
+                showFeedback(true, `إجابة صحيحة! (+${earned} نقطة)`, qObj.explanation);
+            } else {
+                playSound('wrong');
+                streak = 0;
+                updateStreakUI();
+
+                mistakes.push({
+                    q: qObj.q,
+                    userAnswer: selectedOption,
+                    correctAnswer: qObj.answer,
+                    explanation: qObj.explanation
+                });
+
+                if (currentStage === 4) {
+                    hearts--;
+                    updateHeartsUI();
+                }
+
+                showFeedback(false, "إجابة غير صحيحة", qObj.explanation);
+            }
+        }
+
+        function showFeedback(isCorrect, title, explanation) {
+            const box = document.getElementById('feedback-box');
+            const icon = document.getElementById('feedback-icon');
+            const titleEl = document.getElementById('feedback-title');
+            const expEl = document.getElementById('feedback-explanation');
+            const nextBtn = document.getElementById('next-btn');
+
+            box.classList.remove('hidden');
+            if (isCorrect) {
+                box.className = 'rounded-2xl p-4 border border-emerald-500/40 bg-emerald-950/40 transition-all animate-pop';
+                icon.textContent = '🌟';
+                titleEl.className = 'font-extrabold text-base text-emerald-400';
+            } else {
+                box.className = 'rounded-2xl p-4 border border-rose-500/40 bg-rose-950/40 transition-all animate-pop';
+                icon.textContent = '💡';
+                titleEl.className = 'font-extrabold text-base text-rose-400';
+            }
+
+            titleEl.textContent = title;
+            expEl.textContent = explanation;
+
+            // تغيير نص الزر إذا انتهت الأرواح أو كان آخر سؤال
+            if (currentStage === 4 && hearts <= 0) {
+                nextBtn.innerHTML = '<span>عرض النتيجة</span><span>←</span>';
+            } else if (currentIndex + 1 >= currentQuestions.length) {
+                nextBtn.innerHTML = '<span>إنهاء وعرض النتيجة</span><span>🏆</span>';
+            } else {
+                nextBtn.innerHTML = '<span>السؤال التالي</span><span>←</span>';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentStage === 4 && hearts <= 0) {
+                finishStage(true);
+                return;
+            }
+
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                renderQuestion();
+            } else {
+                finishStage(false);
+            }
+        }
+
+        function finishStage(outOfHearts) {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-progress-bar').style.width = '100%';
+
+            const total = currentQuestions.length;
+            const accuracy = Math.round((correctCount / total) * 100);
+
+            // حفظ أفضل نتيجة وإكمال المرحلة
+            if (score > (userProgress.bestScores[currentStage] || 0)) {
+                userProgress.bestScores[currentStage] = score;
+            }
+            if (!outOfHearts && accuracy >= 60) {
+                userProgress.completed[currentStage] = true;
+            }
+            saveProgress();
+
+            // تحديث واجهة النتائج
+            const emojiEl = document.getElementById('result-emoji');
+            const headingEl = document.getElementById('result-heading');
+            const subEl = document.getElementById('result-subheading');
+
+            if (outOfHearts) {
+                playSound('wrong');
+                emojiEl.textContent = '💔';
+                headingEl.textContent = 'نفدت الأرواح في تحدي السرعة!';
+                subEl.textContent = 'لا بأس، راجع أخطاءك بالأسفل وحاول مرة أخرى.';
+            } else if (accuracy >= 80) {
+                playSound('win');
+                emojiEl.textContent = '🏆';
+                headingEl.textContent = 'أداء أسطوري! متفوق في الأحياء';
+                subEl.textContent = 'لقد أتقنت مفاهيم هذه المرحلة بامتياز.';
+            } else if (accuracy >= 50) {
+                playSound('win');
+                emojiEl.textContent = '👏';
+                headingEl.textContent = 'عمل جيد! أكملت المرحلة';
+                subEl.textContent = 'يمكنك مراجعة الأخطاء لرفع دقتك إلى 100%.';
+            } else {
+                playSound('wrong');
+                emojiEl.textContent = '📚';
+                headingEl.textContent = 'تحتاج إلى مراجعة بسيطة';
+                subEl.textContent = 'اطلع على ملخص المراجعة السريعة ثم أعد المحاولة.';
+            }
+
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-correct').textContent = `${correctCount}/${total}`;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+
+            // عرض قسم مراجعة الأخطاء إن وجدت
+            const mistakesSec = document.getElementById('mistakes-section');
+            const mistakesList = document.getElementById('mistakes-list');
+            const mistakesCount = document.getElementById('mistakes-count');
+
+            if (mistakes.length > 0) {
+                mistakesSec.classList.remove('hidden');
+                mistakesCount.textContent = mistakes.length;
+                mistakesList.innerHTML = mistakes.map((m, idx) => `
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-2">
+                        <p class="font-bold text-white text-sm">${idx + 1}. ${m.q}</p>
+                        <div class="flex flex-wrap gap-2 text-xs">
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                                إجابتك: ${m.userAnswer}
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                الصحيح: ${m.correctAnswer}
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed pt-1">💡 ${m.explanation}</p>
+                    </div>
+                `).join('');
+            } else {
+                mistakesSec.classList.add('hidden');
+            }
+
+            showScreen('result-screen');
+        }
+
+        function updateStreakUI() {
+            const badge = document.getElementById('streak-badge');
+            const count = document.getElementById('streak-count');
+            if (streak >= 2) {
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+                count.textContent = `x${Math.min(streak, 4)}`;
+            } else {
+                badge.classList.add('hidden');
+                badge.classList.remove('flex');
+            }
+        }
+
+        function updateHeartsUI() {
+            const safeHearts = Math.max(0, hearts);
+            const full = '❤️'.repeat(safeHearts);
+            const empty = '🖤'.repeat(3 - safeHearts);
+            document.getElementById('hearts-display').textContent = full + empty;
+        }
+
+        function restartCurrentStage() {
+            startStage(currentStage);
+        }
+
+        function quitQuiz() {
+            clearInterval(timerInterval);
+            goHome();
+        }
+
+        function goHome() {
+            clearInterval(timerInterval);
+            updateHomeUI();
+            showScreen('home-screen');
+        }
+
+        function showScreen(screenId) {
+            ['home-screen', 'quiz-screen', 'result-screen'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== 5. نافذة ملخص المراجعة ====================
+        function openSummaryModal() {
+            document.getElementById('summary-modal').classList.remove('hidden');
+        }
+
+        function closeSummaryModal() {
+            document.getElementById('summary-modal').classList.add('hidden');
+        }
+
+        function switchSummaryTab(tabNum) {
+            for (let i = 1; i <= 3; i++) {
+                const tabContent = document.getElementById(`summary-tab-${i}`);
+                const tabBtn = document.getElementById(`tab-btn-${i}`);
+                if (i === tabNum) {
+                    tabContent.classList.remove('hidden');
+                    tabBtn.className = 'px-4 py-2.5 text-xs sm:text-sm font-extrabold border-b-2 border-emerald-400 text-emerald-400 whitespace-nowrap';
+                } else {
+                    tabContent.classList.add('hidden');
+                    tabBtn.className = 'px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap';
+                }
+            }
+        }
+
+        // ==================== 6. مربع الحوار المخصص (بديل confirm) ====================
+        function confirmResetProgress() {
+            const dialog = document.getElementById('custom-dialog');
+            document.getElementById('dialog-title').textContent = 'إعادة تعيين التقدم';
+            document.getElementById('dialog-msg').textContent = 'هل تريد مسح جميع النقاط وحالة إكمال المراحل المحفوظة؟';
+            
+            const confirmBtn = document.getElementById('dialog-confirm-btn');
+            confirmBtn.onclick = () => {
+                userProgress = {
+                    bestScores: { 1: 0, 2: 0, 3: 0, 4: 0 },
+                    completed: { 1: false, 2: false, 3: false, 4: false }
+                };
+                saveProgress();
+                closeCustomDialog();
+            };
+            dialog.classList.remove('hidden');
+        }
+
+        function closeCustomDialog() {
+            document.getElementById('custom-dialog').classList.add('hidden');
+        }
+
+        // تهيئة التطبيق عند التحميل
+        window.addEventListener('DOMContentLoaded', loadProgress);
+    </script>
+</body>
+</html>
